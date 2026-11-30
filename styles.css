@@ -1,0 +1,6 @@
+/* Decide the best programming language and file extension yourself based on the task.
+Return ONLY a single valid JSON object with keys:
+  "language": string (e.g. "HTML/CSS/JS", "C#", "C++", "Python", "PHP", etc.),
+  "filename": string (appro */
+:root { --bg: #0b0d12; --fg: #f3f5f8; --accent: #f5b942; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, sans-serif; }
