@@ -4,16 +4,29 @@ from config import ClusterConfig
 from guard_monitor import evaluate_thermal_state
 from models import ClusterSummary, NodeHealth
 
+import re
+
 def _extract_temp(node: Dict[str, Any]) -> Optional[float]:
     for key in ("temp_c", "temperature", "temp"):
         val = node.get(key)
         if isinstance(val, (int, float)):
             return float(val)
+        if isinstance(val, str):
+            m = re.search(r"(-?\d+(?:\.\d+)?)", val)
+            if m:
+                return float(m.group(1))
     return None
 
 def _extract_ram(node: Dict[str, Any]):
     used = node.get("ram_used_mb") if isinstance(node.get("ram_used_mb"), (int, float)) else None
     total = node.get("ram_total_mb") if isinstance(node.get("ram_total_mb"), (int, float)) else None
+    if used is None or total is None:
+        ram_info = node.get("ram_info")
+        if isinstance(ram_info, str):
+            nums = [int(x) for x in re.findall(r"(\d+)", ram_info)]
+            if len(nums) >= 2:
+                used = used if used is not None else nums[0]
+                total = total if total is not None else nums[1]
     return (int(used) if used is not None else None), (int(total) if total is not None else None)
 
 def build_summary(state: Dict[str, Any], cfg: ClusterConfig = ClusterConfig()) -> ClusterSummary:
