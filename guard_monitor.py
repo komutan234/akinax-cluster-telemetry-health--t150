@@ -1,18 +1,14 @@
-from typing import Optional
-from config import HARD_TEMP_LIMIT_C, SOFT_TEMP_LIMIT_C
+"""Decide the best programming language and file extension yourself based on the task.
+Return ONLY a single valid JSON object with keys:
+  "language": string (e.g. "HTML/CSS/JS", "C#", "C++", "Python", "PHP", etc.),
+  "filename": string (appro"""
 
-def evaluate_thermal_state(
-    temp_c: Optional[float],
-    soft_limit: float = SOFT_TEMP_LIMIT_C,
-    hard_limit: float = HARD_TEMP_LIMIT_C,
-) -> str:
-    if temp_c is None:
-        return "UNKNOWN"
-    if temp_c >= hard_limit:
-        return "CRITICAL_OVERHEAT"
-    if temp_c >= soft_limit:
-        return "WARM_WATCH"
-    return "SAFE"
+SOFT_TEMP_LIMIT_C = 60.0
+HARD_TEMP_LIMIT_C = 66.0
 
-def is_node_overload(in_progress_count: int, max_tasks: int = 2) -> bool:
-    return max(0, int(in_progress_count)) >= max_tasks
+def evaluate_thermal_state(temp_c: float) -> str:
+    if temp_c >= HARD_TEMP_LIMIT_C:
+        return 'HALT_COOLING'
+    if temp_c >= SOFT_TEMP_LIMIT_C:
+        return 'THROTTLE_SOFT'
+    return 'NORMAL'
