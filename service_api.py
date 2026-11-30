@@ -1,14 +1,18 @@
-"""Decide the best programming language and file extension yourself based on the task.
-Return ONLY a single valid JSON object with keys:
-  "language": string (e.g. "HTML/CSS/JS", "C#", "C++", "Python", "PHP", etc.),
-  "filename": string (appro"""
+import json
+import urllib.error
+import urllib.request
+from typing import Any, Dict
 
-SOFT_TEMP_LIMIT_C = 60.0
-HARD_TEMP_LIMIT_C = 66.0
+class TelemetryFetchError(RuntimeError):
+    pass
 
-def evaluate_thermal_state(temp_c: float) -> str:
-    if temp_c >= HARD_TEMP_LIMIT_C:
-        return 'HALT_COOLING'
-    if temp_c >= SOFT_TEMP_LIMIT_C:
-        return 'THROTTLE_SOFT'
-    return 'NORMAL'
+def fetch_cluster_state(state_url: str, timeout_sec: float = 5.0) -> Dict[str, Any]:
+    try:
+        with urllib.request.urlopen(state_url, timeout=timeout_sec) as resp:
+            raw = resp.read().decode("utf-8")
+            data = json.loads(raw)
+            if not isinstance(data, dict):
+                raise TelemetryFetchError("State payload is not a JSON object")
+            return data
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
+        raise TelemetryFetchError(f"Failed to query {state_url}: {exc}") from exc

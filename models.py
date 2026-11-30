@@ -1,14 +1,23 @@
-"""Decide the best programming language and file extension yourself based on the task.
-Return ONLY a single valid JSON object with keys:
-  "language": string (e.g. "HTML/CSS/JS", "C#", "C++", "Python", "PHP", etc.),
-  "filename": string (appro"""
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional
 
-SOFT_TEMP_LIMIT_C = 60.0
-HARD_TEMP_LIMIT_C = 66.0
+@dataclass
+class NodeHealth:
+    node_id: str
+    online: bool
+    temp_c: Optional[float] = None
+    ram_used_mb: Optional[int] = None
+    ram_total_mb: Optional[int] = None
+    in_progress_count: int = 0
+    thermal_status: str = "UNKNOWN"
 
-def evaluate_thermal_state(temp_c: float) -> str:
-    if temp_c >= HARD_TEMP_LIMIT_C:
-        return 'HALT_COOLING'
-    if temp_c >= SOFT_TEMP_LIMIT_C:
-        return 'THROTTLE_SOFT'
-    return 'NORMAL'
+@dataclass
+class ClusterSummary:
+    online_count: int
+    total_count: int
+    task_counts: Dict[str, int] = field(default_factory=dict)
+    max_temp_c: Optional[float] = None
+    over_soft_limit: List[str] = field(default_factory=list)
+    over_hard_limit: List[str] = field(default_factory=list)
+    recent_lessons: List[Dict[str, Any]] = field(default_factory=list)
+    nodes: List[NodeHealth] = field(default_factory=list)

@@ -8,6 +8,7 @@
 ## Üretilen Dosyalar
 - `README.md`
 - `app.js`
+- `cli.py`
 - `config.py`
 - `core_engine.py`
 - `guard_monitor.py`
